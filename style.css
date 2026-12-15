@@ -280,10 +280,13 @@ h2 {
   display: none;
 }
 
-.product-grid {
+.products {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .product-card {
@@ -293,7 +296,7 @@ h2 {
 .product-art {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 0.86;
+  height: 220px;
   overflow: hidden;
   padding: 16px;
   border-radius: 3px;
@@ -342,6 +345,18 @@ h2 {
   white-space: nowrap;
   font-size: 14px;
   font-weight: 600;
+}
+
+.product-button {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 3px;
+  color: #fff;
+  background: var(--green);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
 }
 
 .site-footer {
@@ -403,9 +418,8 @@ h2 {
     padding: 70px 22px 78px;
   }
 
-  .product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 27px 14px;
+  .products {
+    grid-template-columns: 1fr;
   }
 
   .product-info {
