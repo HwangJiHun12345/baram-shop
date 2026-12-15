@@ -1,5 +1,9 @@
+import { filterProducts } from './search.js';
+
 const productList = document.querySelector('ul#products');
 const productMessage = document.querySelector('#message');
+const searchInput = document.querySelector('#search');
+const resetButton = document.querySelector('#reset');
 
 function createProductCard(product) {
   const card = document.createElement('li');
@@ -7,7 +11,7 @@ function createProductCard(product) {
 
   const image = document.createElement('img');
   image.className = 'product-art';
-  image.src = product.image;
+  image.src = new URL(product.image, import.meta.url).href;
   image.setAttribute('alt', `${product.name} 상품 사진`);
   image.loading = 'lazy';
   image.decoding = 'async';
@@ -39,9 +43,13 @@ function createProductCard(product) {
   return card;
 }
 
+function renderProducts(products) {
+  productList.replaceChildren(...products.map(createProductCard));
+}
+
 async function showProducts() {
   try {
-    const response = await fetch('./products.json');
+    const response = await fetch(new URL('./products.json', import.meta.url));
     if (!response.ok) {
       productMessage.textContent = `상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`;
       return;
@@ -53,11 +61,25 @@ async function showProducts() {
       return;
     }
 
-    const validProducts = products.filter(
+    const originalProducts = products.filter(
       (product) => product && Number.isInteger(product.price) && product.price >= 0,
     );
-    productList.replaceChildren(...validProducts.map(createProductCard));
-    productMessage.textContent = validProducts.length ? '' : '등록된 상품이 없습니다.';
+    renderProducts(originalProducts);
+    productMessage.textContent = originalProducts.length ? '' : '등록된 상품이 없습니다.';
+
+    searchInput.addEventListener('input', () => {
+      const filteredProducts = filterProducts(originalProducts, searchInput.value);
+      renderProducts(filteredProducts);
+      productMessage.textContent = filteredProducts.length
+        ? ''
+        : '검색 결과가 없습니다. 검색 초기화를 눌러 전체 상품을 보세요.';
+    });
+
+    resetButton.addEventListener('click', () => {
+      searchInput.value = '';
+      productMessage.textContent = '';
+      renderProducts(originalProducts);
+    });
   } catch (error) {
     productMessage.textContent = '상품 데이터를 불러오지 못했습니다.';
     console.error('상품 데이터를 불러오는 중 오류가 발생했습니다.', error);
