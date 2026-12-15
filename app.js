@@ -1,4 +1,4 @@
-import { addItem, MAX_QTY, MIN_QTY, removeItem, setQuantity } from './cart.js';
+import { addItem, MAX_QTY, MIN_QTY, removeItem, setQuantity, summarize } from './cart.js';
 import { filterProducts } from './search.js';
 
 const productList = document.querySelector('ul#products');
@@ -55,6 +55,7 @@ function renderProducts(products) {
 }
 
 function renderCart() {
+  const totals = summarize(state.cart, state.products);
   const rows = state.cart.map((item) => {
     const product = state.products.find(({ id }) => id === item.productId);
     const row = document.createElement('li');
@@ -88,8 +89,14 @@ function renderCart() {
     return row;
   });
 
+  if (rows.length === 0) {
+    const emptyRow = document.createElement('li');
+    emptyRow.textContent = '장바구니가 비어 있습니다.';
+    rows.push(emptyRow);
+  }
+
   cartList.replaceChildren(...rows);
-  summary.textContent = state.cart.length ? '' : '장바구니가 비어 있습니다.';
+  summary.textContent = `소계 ${totals.subtotal.toLocaleString('ko-KR')}원 · 배송비 ${totals.shipping.toLocaleString('ko-KR')}원 · 합계 ${totals.payable.toLocaleString('ko-KR')}원`;
 }
 
 function update(change) {
