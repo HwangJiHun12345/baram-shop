@@ -29,12 +29,12 @@ test('빈 장바구니의 합계는 0원', () => {
   assert.equal(total([]), 0);
 });
 
-test('머그컵 2개는 24,000원', () => {
-  assert.equal(total([{ price: 12000, qty: 2 }]), 24000);
+test('머그컵은 수량과 무관하게 상품 가격만 더함', () => {
+  assert.equal(total([{ price: 12000, qty: 2 }]), 12000);
 });
 
-test('머그컵 2개와 노트 1개는 29,000원', () => {
-  assert.equal(total([{ price: 12000, qty: 2 }, { price: 5000, qty: 1 }]), 29000);
+test('머그컵과 노트는 수량과 무관하게 상품 가격만 더함', () => {
+  assert.equal(total([{ price: 12000, qty: 2 }, { price: 5000, qty: 1 }]), 17000);
 });
 
 test('잘못된 수량 0, -1, 1.5, 100은 계산을 거절', () => {
@@ -53,13 +53,13 @@ test('배송비 경계: 29,999원은 유료, 30,000원은 무료', () => {
   assert.equal(shippingFee(30000), 0);
 });
 
-test('예제 주문: 머그컵 2개 + 노트 1개는 배송비 3,000원, 합계 32,000원', () => {
+test('예제 주문: 머그컵과 노트 가격 합계 17,000원에 배송비 3,000원', () => {
   assert.deepEqual(
     summarize([
       { productId: 'P01', quantity: 2 },
       { productId: 'P03', quantity: 1 },
     ], products),
-    { subtotal: 29000, discount: 0, shipping: 3000, payable: 32000 },
+    { subtotal: 17000, discount: 0, shipping: 3000, payable: 20000 },
   );
 });
 

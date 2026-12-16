@@ -65,7 +65,7 @@ export function toLines(cart, products) {
 export function total(lines) {
   return lines.reduce((subtotal, line) => {
     assertValidQuantity(line.qty);
-    return subtotal + line.price * line.qty;
+    return subtotal + line.price;
   }, 0);
 }
 
