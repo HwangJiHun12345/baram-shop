@@ -1,5 +1,6 @@
 import { addItem, MAX_QTY, MIN_QTY, removeItem, setQuantity, summarize } from './cart.js';
 import { filterProducts } from './search.js';
+import { loadCart, saveCart } from './storage.js';
 
 const productList = document.querySelector('ul#products');
 const productMessage = document.querySelector('#message');
@@ -111,6 +112,7 @@ function update(change) {
     return;
   }
 
+  saveCart(localStorage, state.cart);
   productMessage.textContent = '';
   renderCart();
 }
@@ -133,9 +135,12 @@ async function showProducts() {
       (product) => product && Number.isInteger(product.price) && product.price >= 0,
     );
     state.products = originalProducts;
+    const restoredCart = loadCart(localStorage, originalProducts);
+    state.cart = restoredCart.cart;
     renderProducts(originalProducts);
     renderCart();
-    productMessage.textContent = originalProducts.length ? '' : '등록된 상품이 없습니다.';
+    productMessage.textContent = restoredCart.warning
+      || (originalProducts.length ? '' : '등록된 상품이 없습니다.');
 
     searchInput.addEventListener('input', () => {
       const filteredProducts = filterProducts(originalProducts, searchInput.value);
