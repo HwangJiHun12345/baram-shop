@@ -1,20 +1,33 @@
-[비밀값_점검표.md](https://github.com/user-attachments/files/36475838/_.md)
-# 비밀값 점검표
+# 장애 보고서 v2
 
-- 점검일: 2026-12-16
-- 점검자: 황지훈
+## 증상
 
-## 점검 명령
+- 배포 주소에서 머그컵 수량에 `1.5`를 입력하면 경고 없이 수량이 1개가 되고, 합계가 20,000원이 됨.
+- 수량 칸에 잘못된 값을 입력하면 경고 없이 화면 갱신이 멈춤.
 
-```text
-git grep -n -i -E "api[_-]?key|secret|token|password"
-git log -p --all | Select-String -Pattern "api[_-]?key|secret|token|password"
-```
+## 근거
 
-## 점검 결과
+- Console: `Uncaught RangeError: 허용되지 않는 수량: 확인 필요` (`cart.js`의 `assertValidQuantity`에서 발생).
+- Actions: v2 커밋 `6c0091b`의 테스트와 배포가 모두 성공(초록). 테스트는 `cart.js`만 시험해 통과함.
+- `git diff v1 6c0091b -- app.js`에서 수량 입력 처리 코드가 `setQuantity` 대신 `parseInt` 결과를 수량에 바로 대입하는 것을 확인함.
 
-| 위치 | 찾은 내용 | 판정 | 조치 |
-|---|---|---|---|
-| `.env.example:3` | `PAYMENT_API_KEY=` | 이름만, 값 비어 있음 | 없음 |
-| `.gitignore` | `.env` 포함 여부 | 포함됨 | 없음 |
-| 이력 전체 (`git log -p --all`) | 위 항목 외 없음 | 이상 없음 | 없음 |
+## 원인
+
+수량 입력을 숫자로 변환한 뒤 1~99 사이의 정수인지 검사하는 과정을 건너뜀. 테스트는 `cart.js`만 시험해 이 입력 처리 문제를 발견하지 못함.
+
+## 조치
+
+`git revert`로 v2 커밋 `6c0091b`를 되돌림. 되돌린 커밋은 `f8d4d4a`임.
+
+## 재검증
+
+- 배포 주소에서 `1.5` 입력이 거절됨.
+- 잘못된 값 입력이 거절됨.
+- 합계 32,000원이 유지됨.
+- Console 오류 없음.
+
+## 재발 방지
+
+PR 검토 항목에 다음 내용을 추가:
+
+- 수량 변경은 `setQuantity`를 거치는가?
