@@ -33,4 +33,3 @@ jobs:
           path: .                          # 저장소 맨 위 폴더
       - id: deployment
         uses: actions/deploy-pages@v4      # 실제 배포
-        
